@@ -1,0 +1,52 @@
+name: publish-image
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Image version tag (for example 1.0.0)"
+        required: true
+        default: "1.0.0"
+      ref:
+        description: "Source ref in hateniri/manga-server-rs"
+        required: true
+        default: "master"
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source (private repo, read-only deploy key)
+        uses: actions/checkout@v4
+        with:
+          repository: hateniri/manga-server-rs
+          ref: ${{ inputs.ref }}
+          ssh-key: ${{ secrets.SRC_DEPLOY_KEY }}
+
+      - name: Resolve major version
+        id: version
+        shell: bash
+        run: |
+          version="${{ inputs.version }}"
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+          echo "major=${version%%.*}" >> "${GITHUB_OUTPUT}"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/hateniri/manga-server:${{ steps.version.outputs.version }}
+            ghcr.io/hateniri/manga-server:${{ steps.version.outputs.major }}
