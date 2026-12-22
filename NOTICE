@@ -1,0 +1,26 @@
+漫画棚サーバー
+Copyright 2026 今井翔太
+提供: 株式会社VAULT
+
+本製品には第三者のソフトウェア等が含まれます。
+
+直接依存する Rust クレート（版は Cargo.lock に固定）:
+
+- tokio / MIT License
+- axum / MIT License
+- tokio-util / MIT License
+- serde / MIT License または Apache License 2.0
+- serde_json / MIT License または Apache License 2.0
+- image / MIT License または Apache License 2.0
+- flate2 / MIT License または Apache License 2.0
+- percent-encoding / MIT License または Apache License 2.0
+- sha2 / MIT License または Apache License 2.0
+- uuid / MIT License または Apache License 2.0
+
+ライセンス文: THIRD-PARTY-LICENSES/ を参照してください。
+
+配布イメージのベースには Debian（bookworm-slim）を使用しています。
+Debian に含まれる各パッケージには、それぞれのライセンスが適用されます。
+
+注記: 間接依存を含む全コンポーネントの一覧とライセンス文の収録は、
+配布物の確定時に THIRD-PARTY-LICENSES/ へ生成して揃えます（公開直前の確認事項）。

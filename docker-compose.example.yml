@@ -1,0 +1,30 @@
+services:
+  manga-server:
+    # ビルド済みイメージを使います。
+    image: ghcr.io/hateniri/manga-server:1
+    container_name: manga-server
+    restart: unless-stopped
+    init: true
+    # NAS の共有フォルダの所有者に合わせて、自分の UID:GID を指定してください
+    # (Synology では「コントロールパネル > 端末と SNMP」等ではなく、SSH の id コマンドで確認できます。
+    #  指定しない場合、コンテナ内の UID 1000 で書き込むため、フォルダ側の権限で書けないことがあります)
+    # user: "1026:100"
+    ports:
+      - "25701:25701"
+    environment:
+      # 必須: ウェブ版リーダーのパスワード。.env ファイルに MANGA_WEB_PASSWORD=... と書いてください
+      # (.env.example を .env にコピーして使うのが簡単です)。
+      # パスワードか API トークンのどちらも無いまま LAN 側へ公開すると、サーバーは起動を中止します。
+      # トークンだけ、または無認証 (MANGA_ALLOW_OPEN=1) で使う場合は、この行を消してください。
+      MANGA_WEB_PASSWORD: "${MANGA_WEB_PASSWORD:?.env に MANGA_WEB_PASSWORD を設定してください}"
+      # 任意: アプリや外部連携用の API トークン。設定すると全データ経路で使えます (/api/health は除く)
+      # MANGA_API_TOKEN: "長いランダムな文字列"
+      # 任意: CBZ の棚の場所 (下の volumes の doujin の行とセットで有効にします)
+      # MANGA_CBZ_ROOT: /data/doujin
+    volumes:
+      # 左側は自分の NAS のパスに書き換えてください
+      - /path/to/manga:/data/manga        # .manga の棚
+      - /path/to/inbox:/data/inbox        # 受け箱 (入れた CBZ/ZIP や JPEG フォルダを自動で .manga に変換)
+      - /path/to/manga-cache:/data/cache  # 表紙キャッシュなど
+      # 任意: CBZ の棚 (一覧・表紙・ページ配信とコレクション生成用。ウェブ版リーダーには表示されません)。有効にする場合は environment の MANGA_CBZ_ROOT の行も有効にしてください
+      # - /path/to/doujin:/data/doujin
